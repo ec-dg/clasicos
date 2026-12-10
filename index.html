@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clásicos en CD · Catálogo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Instrument+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#eef0f4;--surface:#fff;--ink:#14182b;--mute:#5d6480;--line:#d5d9e4;--accent:#2b4bff;--on-accent:#fff;--ok:#0f7a4d;--warn:#a86400;--off:#8a90a6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10131f;--surface:#1a1f31;--ink:#eceefa;--mute:#9aa1bd;--line:#2c3350;--accent:#7f95ff;--on-accent:#0d1230;--ok:#4fd39a;--warn:#f0b24a;--off:#6f7692;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10131f;--surface:#1a1f31;--ink:#eceefa;--mute:#9aa1bd;--line:#2c3350;--accent:#7f95ff;--on-accent:#0d1230;--ok:#4fd39a;--warn:#f0b24a;--off:#6f7692;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif}
+h1,h2,.t{font-family:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 8px}
+h1{font-weight:800;font-size:clamp(2rem,8vw,3.4rem);line-height:1;margin:0 0 8px;letter-spacing:-.02em}
+header p{margin:0;color:var(--mute);max-width:52ch}
+.tools{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:12px 0;z-index:5}
+.tools::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+input[type=search]{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 14px;border-radius:99px;font:600 14px "Instrument Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.chip small{opacity:.7;font-weight:400;margin-left:4px}
+.avail{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px;padding:8px 0 40px}
+.card{background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer;font:inherit}
+.cover{aspect-ratio:1;border-radius:6px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.cover .t{font-weight:800;font-size:1.05rem;line-height:1.1;overflow-wrap:anywhere}
+.cover .a{font-size:.75rem;opacity:.85}
+.cover.vinilo::after{content:"";position:absolute;right:-30%;bottom:-30%;width:75%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35) 0 8%,rgba(0,0,0,.35) 9% 100%);}
+.cover.vhs{border-top:10px solid rgba(0,0,0,.35);border-bottom:10px solid rgba(0,0,0,.35)}
+.cover.bluray{border-left:8px solid #1a73ff}
+.cover.dvd{border-left:8px solid rgba(255,255,255,.45)}
+.sold .cover{filter:grayscale(1) opacity(.55)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover.has-img{padding:0;border:0;background:var(--surface)!important}
+.cover.has-img::after{display:none}
+.cover.has-img>*:not(img):not(.tag){visibility:hidden}
+.tag{position:absolute;left:6px;bottom:6px;font-size:11px;background:rgba(0,0,0,.7);color:#fff;padding:2px 8px;border-radius:99px}
+.meta{padding:8px 2px 0;font-size:14px}
+.meta b{display:block;font-weight:600;line-height:1.25}
+.meta span{color:var(--mute)}
+.st{display:inline-block;font-size:13px;font-weight:600;margin-top:2px}
+.st.disponible{color:var(--ok)}.st.reservado{color:var(--warn)}.st.vendido{color:var(--off)}
+.empty{grid-column:1/-1;color:var(--mute);padding:30px 0}
+.ov{position:fixed;inset:0;background:rgba(8,10,20,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.on{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:16px 16px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+@media(min-width:640px){.ov{align-items:center}.sheet{border-radius:16px}}
+.sheet .cover{max-width:220px;margin:0 auto 16px}
+.sheet h2{margin:0;font-size:1.5rem;line-height:1.15}
+.sheet .sub{color:var(--mute);margin:2px 0 14px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 16px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+.price{font:800 1.6rem "Bricolage Grotesque",sans-serif;margin-bottom:12px}
+.btn{display:block;text-align:center;padding:12px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-weight:600;text-decoration:none;border:0;width:100%;font-size:16px;cursor:pointer}
+.btn.sec{background:none;color:var(--ink);border:1px solid var(--line);margin-top:8px}
+.btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+footer{padding:0 0 40px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Clásicos en CD</h1>
+<p>Discos y películas en físico, con ediciones japonesas, vinilos y VHS. Lo que ves acá es lo que hay en stock.</p>
+</header>
+<div class="tools">
+<input type="search" id="q" placeholder="Buscar por artista, título o sello" aria-label="Buscar">
+<div class="chips" id="chips" role="group" aria-label="Formato"></div>
+<label class="avail"><input type="checkbox" id="onlyAvail"> Mostrar solo lo disponible</label>
+</div>
+<main class="grid" id="grid"></main>
+<footer>Prototipo con datos de ejemplo. Los precios y el stock son ficticios. Portadas ilustrativas: <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a> / MusicBrainz.</footer>
+</div>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="sheet" id="sheet"></div></div>
+
+<script>
+var IG="https://ig.me/m/clasicos_en_cd";
+var FMT={cd:"CD",vinilo:"Vinilo",dvd:"DVD",bluray:"Blu-ray",vhs:"VHS"};
+var D=[
+["CD-001","cd","Miles Davis","Kind of Blue",1959,"Columbia","Japón","Edición japonesa con OBI","Excelente",22000,"disponible","#1f4e8c","Jazz"],
+["CD-002","cd","Bill Evans Trio","Waltz for Debby",1961,"Riverside","Japón","Edición japonesa con OBI","Muy bueno",24000,"reservado","#7a3b2e","Jazz"],
+["CD-003","cd","Caetano Veloso","Transa",1972,"Philips","Brasil","Reedición","Muy bueno",12000,"disponible","#2f7d5b","MPB"],
+["CD-004","cd","Charly García","Clics modernos",1983,"SG Discos","Argentina","Reedición remasterizada","Excelente",9000,"disponible","#5b3fa0","Rock nacional"],
+["VI-001","vinilo","Spinetta Jade","Alma de diamante",1980,"Interdisc","Argentina","Edición original","Bueno+",65000,"reservado","#b0562a","Rock nacional"],
+["VI-002","vinilo","Pink Floyd","The Dark Side of the Moon",1973,"Harvest","Reino Unido","Prensado de época","Bueno",90000,"vendido","#22262e","Rock"],
+["VI-003","vinilo","Astor Piazzolla","Libertango",1974,"Trova","Argentina","Edición original","Muy bueno",48000,"disponible","#8a2440","Tango"],
+["DV-001","dvd","Wong Kar-wai","In the Mood for Love",2000,"Criterion","EE.UU.","Doble disco","Excelente",15000,"disponible","#a3202f","Cine asiático"],
+["DV-002","dvd","Andrei Tarkovsky","Stalker",1979,"Mosfilm","Rusia","Subtítulos en español","Muy bueno",11000,"disponible","#4a5a3a","Cine de autor"],
+["BD-001","bluray","Akira Kurosawa","Ran",1985,"Criterion","EE.UU.","Edición con folleto","Excelente",26000,"disponible","#b8860b","Cine asiático"],
+["BD-002","bluray","Ingmar Bergman","Persona",1966,"Criterion","EE.UU.","Edición con folleto","Excelente",24000,"vendido","#3d4a5c","Cine de autor"],
+["VH-001","vhs","Federico Fellini","8½",1963,"Video Club","Argentina","Caja original","Bueno",6000,"disponible","#6b2d6b","Cine de autor"]
+].map(function(r){return{id:r[0],f:r[1],a:r[2],t:r[3],y:r[4],l:r[5],p:r[6],e:r[7],c:r[8],$:r[9],s:r[10],col:r[11],g:r[12],dg:r[13]}});
+
+/* Portadas: 1) foto propia en fotos/CODIGO.jpg  2) Cover Art Archive (ilustrativa, solo CD y vinilo)  3) bloque de color */
+var MB="https://musicbrainz.org/ws/2/release-group/",CAA="https://coverartarchive.org/release-group/",WEEK=6048e5;
+var queue=[],busy=false;
+function probe(u){return new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(u)};i.onerror=no;i.src=u})}
+function setImg(d,u,s){d.img=u;d.src=s;var c=document.querySelector('.card[data-id="'+d.id+'"] .cover');if(c)c.outerHTML=cover(d)}
+function lookup(d){
+var k="cover1:"+d.id+"|"+d.a+"|"+d.t,c=null;
+try{c=JSON.parse(localStorage.getItem(k))}catch(e){}
+if(c&&(c.u||Date.now()-c.t<WEEK)){if(c.u)setImg(d,c.u,c.s);return Promise.resolve(false)}
+function save(u,s){try{localStorage.setItem(k,JSON.stringify({u:u,s:s,t:Date.now()}))}catch(e){}}
+return probe("fotos/"+d.id+".jpg").then(function(u){save(u,"own");setImg(d,u,"own");return false},function(){
+if(d.f!=="cd"&&d.f!=="vinilo")return false;
+var q='artist:"'+d.a+'" AND releasegroup:"'+d.t+'"';
+return fetch(MB+"?query="+encodeURIComponent(q)+"&fmt=json&limit=1").then(function(r){return r.json()}).then(function(j){
+var g=j["release-groups"]&&j["release-groups"][0];
+if(!g){save(null,null);return true}
+return probe(CAA+g.id+"/front-250").then(function(u){save(u,"caa");setImg(d,u,"caa");return true},function(){save(null,null);return true})
+}).catch(function(){return true})})}
+function enqueue(d){if(d.tried)return;d.tried=1;queue.push(d);pump()}
+function pump(){if(busy||!queue.length)return;busy=true;
+lookup(queue.shift()).then(function(w){return new Promise(function(r){setTimeout(r,w?1100:0)})}).then(function(){busy=false;pump()})}
+var io="IntersectionObserver" in window?new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);
+var d=D.filter(function(x){return x.id===e.target.dataset.id})[0];if(d)enqueue(d)})},{rootMargin:"200px"}):null;
+function watch(){Array.prototype.forEach.call(document.querySelectorAll(".card"),function(c){if(io)io.observe(c);else{var d=D.filter(function(x){return x.id===c.dataset.id})[0];if(d)enqueue(d)}})}
+
+var st={f:"todos",q:"",av:false};
+var $=function(i){return document.getElementById(i)};
+function money(n){return "$ "+n.toLocaleString("es-AR")}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function cover(d){
+var im=d.img?'<img src="'+d.img+'" alt="Tapa de '+esc(d.t)+'" loading="lazy">'+(d.src==="caa"?'<span class="tag">Imagen ilustrativa</span>':''):'';
+return '<div class="cover '+d.f+(d.img?' has-img':'')+'" style="background:'+d.col+'"><span class="a">'+FMT[d.f]+'</span><div><div class="t">'+esc(d.t)+'</div><div class="a">'+esc(d.a)+'</div></div>'+im+'</div>'}
+
+function chips(){
+var keys=["todos"].concat(Object.keys(FMT)),h="";
+keys.forEach(function(k){
+var n=k==="todos"?D.length:D.filter(function(d){return d.f===k}).length;
+h+='<button class="chip" data-f="'+k+'" aria-pressed="'+(st.f===k)+'">'+(k==="todos"?"Todo":FMT[k])+'<small>'+n+'</small></button>'});
+$("chips").innerHTML=h}
+
+function grid(){
+var q=st.q.toLowerCase();
+var L=D.filter(function(d){
+return (st.f==="todos"||d.f===st.f)&&(!st.av||d.s==="disponible")&&(!q||(d.a+" "+d.t+" "+d.l+" "+d.g).toLowerCase().indexOf(q)>-1)});
+$("grid").innerHTML=L.length?L.map(function(d){
+return '<button class="card '+(d.s==="vendido"?"sold":"")+'" data-id="'+d.id+'" aria-label="'+esc(d.t+", "+d.a)+'">'+cover(d)+
+'<div class="meta"><b>'+esc(d.t)+'</b><span>'+esc(d.a)+' · '+d.y+'</span><br><span class="st '+d.s+'">'+d.s.charAt(0).toUpperCase()+d.s.slice(1)+'</span></div></button>'}).join(""):
+'<p class="empty">No encontramos nada con esos filtros. Probá con otro formato o quitá la búsqueda.</p>';watch()}
+
+function open(id){
+var d=D.filter(function(x){return x.id===id})[0];
+if(!d){$("ov").classList.remove("on");return}
+var can=d.s==="disponible";
+$("sheet").innerHTML=cover(d)+'<h2 id="mt">'+esc(d.t)+'</h2><p class="sub">'+esc(d.a)+' · '+d.y+'</p>'+
+'<dl><dt>Formato</dt><dd>'+FMT[d.f]+'</dd><dt>Sello</dt><dd>'+esc(d.l)+'</dd><dt>Edición de</dt><dd>'+esc(d.p)+'</dd><dt>Versión</dt><dd>'+esc(d.e)+'</dd><dt>Estado</dt><dd>'+esc(d.c)+'</dd><dt>Género</dt><dd>'+esc(d.g)+'</dd><dt>Código</dt><dd>'+d.id+'</dd></dl>'+
+'<div class="price">'+money(d.$)+'</div>'+
+'<a class="btn" href="'+IG+'" target="_blank" rel="noopener" '+(can?'':'aria-disabled="true"')+'>'+(can?'Consultar por Instagram':(d.s==="reservado"?'Reservado':'Vendido'))+'</a>'+
+(d.dg?'<a class="btn sec" href="https://www.discogs.com/release/'+d.dg+'" target="_blank" rel="noopener">Ver en Discogs</a>':'')+'<button class="btn sec" id="cl">Cerrar</button>'+
+(can?'<p class="note">Al escribir, mencioná el código '+d.id+'.</p>':'');
+$("ov").classList.add("on");$("cl").focus()}
+
+function close(){$("ov").classList.remove("on");try{history.replaceState(null,"",location.pathname+location.search)}catch(e){location.hash=""}}
+
+$("chips").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;st.f=b.dataset.f;chips();grid()};
+$("q").oninput=function(e){st.q=e.target.value;grid()};
+$("onlyAvail").onchange=function(e){st.av=e.target.checked;grid()};
+$("grid").onclick=function(e){var c=e.target.closest(".card");if(c)location.hash=c.dataset.id};
+$("ov").onclick=function(e){if(e.target===$("ov")||e.target.id==="cl")close()};
+document.onkeydown=function(e){if(e.key==="Escape")close()};
+window.onhashchange=function(){var h=location.hash.slice(1);h?open(h):$("ov").classList.remove("on")};
+chips();grid();if(location.hash)open(location.hash.slice(1));
+</script>
+</body>
+</html>
