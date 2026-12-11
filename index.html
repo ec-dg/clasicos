@@ -77,28 +77,18 @@ footer{padding:0 0 40px;color:var(--mute);font-size:13px}
 <label class="avail"><input type="checkbox" id="onlyAvail"> Mostrar solo lo disponible</label>
 </div>
 <main class="grid" id="grid"></main>
-<footer>Prototipo con datos de ejemplo. Los precios y el stock son ficticios. Portadas ilustrativas: <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a> / MusicBrainz.</footer>
+<footer>Los precios se confirman por mensaje. Portadas ilustrativas: <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a> / MusicBrainz.</footer>
 </div>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="sheet" id="sheet"></div></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="catalogo.js"></script>
 <script>
 var IG="https://ig.me/m/clasicos_en_cd";
-var FMT={cd:"CD",vinilo:"Vinilo",dvd:"DVD",bluray:"Blu-ray",vhs:"VHS"};
-var D=[
-["CD-001","cd","Miles Davis","Kind of Blue",1959,"Columbia","Japón","Edición japonesa con OBI","Excelente",22000,"disponible","#1f4e8c","Jazz"],
-["CD-002","cd","Bill Evans Trio","Waltz for Debby",1961,"Riverside","Japón","Edición japonesa con OBI","Muy bueno",24000,"reservado","#7a3b2e","Jazz"],
-["CD-003","cd","Caetano Veloso","Transa",1972,"Philips","Brasil","Reedición","Muy bueno",12000,"disponible","#2f7d5b","MPB"],
-["CD-004","cd","Charly García","Clics modernos",1983,"SG Discos","Argentina","Reedición remasterizada","Excelente",9000,"disponible","#5b3fa0","Rock nacional"],
-["VI-001","vinilo","Spinetta Jade","Alma de diamante",1980,"Interdisc","Argentina","Edición original","Bueno+",65000,"reservado","#b0562a","Rock nacional"],
-["VI-002","vinilo","Pink Floyd","The Dark Side of the Moon",1973,"Harvest","Reino Unido","Prensado de época","Bueno",90000,"vendido","#22262e","Rock"],
-["VI-003","vinilo","Astor Piazzolla","Libertango",1974,"Trova","Argentina","Edición original","Muy bueno",48000,"disponible","#8a2440","Tango"],
-["DV-001","dvd","Wong Kar-wai","In the Mood for Love",2000,"Criterion","EE.UU.","Doble disco","Excelente",15000,"disponible","#a3202f","Cine asiático"],
-["DV-002","dvd","Andrei Tarkovsky","Stalker",1979,"Mosfilm","Rusia","Subtítulos en español","Muy bueno",11000,"disponible","#4a5a3a","Cine de autor"],
-["BD-001","bluray","Akira Kurosawa","Ran",1985,"Criterion","EE.UU.","Edición con folleto","Excelente",26000,"disponible","#b8860b","Cine asiático"],
-["BD-002","bluray","Ingmar Bergman","Persona",1966,"Criterion","EE.UU.","Edición con folleto","Excelente",24000,"vendido","#3d4a5c","Cine de autor"],
-["VH-001","vhs","Federico Fellini","8½",1963,"Video Club","Argentina","Caja original","Bueno",6000,"disponible","#6b2d6b","Cine de autor"]
-].map(function(r){return{id:r[0],f:r[1],a:r[2],t:r[3],y:r[4],l:r[5],p:r[6],e:r[7],c:r[8],$:r[9],s:r[10],col:r[11],g:r[12],dg:r[13]}});
+var FMT={cd:"CD",vinilo:"Vinilo",dvd:"DVD",bluray:"Blu-ray",vhs:"VHS",revista:"Revista"};
+function mk(r){return{id:r[0],f:r[1],a:r[2],t:r[3],y:r[4],l:r[5],p:r[6],e:r[7],c:r[8],$:r[9],s:r[10],col:r[11],g:r[12],dg:r[13],foto:r[14]||null}}
+var D=(window.CATALOGO||[]).map(mk);
 
 /* Portadas: 1) foto propia en fotos/CODIGO.jpg  2) Cover Art Archive (ilustrativa, solo CD y vinilo)  3) bloque de color */
 var MB="https://musicbrainz.org/ws/2/release-group/",CAA="https://coverartarchive.org/release-group/",WEEK=6048e5;
@@ -110,7 +100,7 @@ var k="cover1:"+d.id+"|"+d.a+"|"+d.t,c=null;
 try{c=JSON.parse(localStorage.getItem(k))}catch(e){}
 if(c&&(c.u||Date.now()-c.t<WEEK)){if(c.u)setImg(d,c.u,c.s);return Promise.resolve(false)}
 function save(u,s){try{localStorage.setItem(k,JSON.stringify({u:u,s:s,t:Date.now()}))}catch(e){}}
-return probe("fotos/"+d.id+".jpg").then(function(u){save(u,"own");setImg(d,u,"own");return false},function(){
+return probe(d.foto||"fotos/"+d.id+".jpg").then(function(u){save(u,"own");setImg(d,u,"own");return false},function(){
 if(d.f!=="cd"&&d.f!=="vinilo")return false;
 var q='artist:"'+d.a+'" AND releasegroup:"'+d.t+'"';
 return fetch(MB+"?query="+encodeURIComponent(q)+"&fmt=json&limit=1").then(function(r){return r.json()}).then(function(j){
@@ -143,19 +133,22 @@ $("chips").innerHTML=h}
 function grid(){
 var q=st.q.toLowerCase();
 var L=D.filter(function(d){
-return (st.f==="todos"||d.f===st.f)&&(!st.av||d.s==="disponible")&&(!q||(d.a+" "+d.t+" "+d.l+" "+d.g).toLowerCase().indexOf(q)>-1)});
+return (st.f==="todos"||d.f===st.f)&&(!st.av||d.s==="disponible")&&(!q||(d.a+" "+d.t+" "+d.l+" "+(d.g||"")).toLowerCase().indexOf(q)>-1)});
 $("grid").innerHTML=L.length?L.map(function(d){
 return '<button class="card '+(d.s==="vendido"?"sold":"")+'" data-id="'+d.id+'" aria-label="'+esc(d.t+", "+d.a)+'">'+cover(d)+
 '<div class="meta"><b>'+esc(d.t)+'</b><span>'+esc(d.a)+' · '+d.y+'</span><br><span class="st '+d.s+'">'+d.s.charAt(0).toUpperCase()+d.s.slice(1)+'</span></div></button>'}).join(""):
 '<p class="empty">No encontramos nada con esos filtros. Probá con otro formato o quitá la búsqueda.</p>';watch()}
 
+function rows(d){
+var L=[["Formato",FMT[d.f]],["Sello",d.l],["Edición de",d.p],["Versión",d.e],["Estado",d.c],["Género",d.g],["Código",d.id]];
+return L.filter(function(x){return x[1]}).map(function(x){return '<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>'}).join("")}
 function open(id){
 var d=D.filter(function(x){return x.id===id})[0];
 if(!d){$("ov").classList.remove("on");return}
 var can=d.s==="disponible";
 $("sheet").innerHTML=cover(d)+'<h2 id="mt">'+esc(d.t)+'</h2><p class="sub">'+esc(d.a)+' · '+d.y+'</p>'+
-'<dl><dt>Formato</dt><dd>'+FMT[d.f]+'</dd><dt>Sello</dt><dd>'+esc(d.l)+'</dd><dt>Edición de</dt><dd>'+esc(d.p)+'</dd><dt>Versión</dt><dd>'+esc(d.e)+'</dd><dt>Estado</dt><dd>'+esc(d.c)+'</dd><dt>Género</dt><dd>'+esc(d.g)+'</dd><dt>Código</dt><dd>'+d.id+'</dd></dl>'+
-'<div class="price">'+money(d.$)+'</div>'+
+'<dl>'+rows(d)+'</dl>'+
+'<div class="price">'+(d.$?money(d.$):'Consultar precio')+'</div>'+
 '<a class="btn" href="'+IG+'" target="_blank" rel="noopener" '+(can?'':'aria-disabled="true"')+'>'+(can?'Consultar por Instagram':(d.s==="reservado"?'Reservado':'Vendido'))+'</a>'+
 (d.dg?'<a class="btn sec" href="https://www.discogs.com/release/'+d.dg+'" target="_blank" rel="noopener">Ver en Discogs</a>':'')+'<button class="btn sec" id="cl">Cerrar</button>'+
 (can?'<p class="note">Al escribir, mencioná el código '+d.id+'.</p>':'');
@@ -171,6 +164,25 @@ $("ov").onclick=function(e){if(e.target===$("ov")||e.target.id==="cl")close()};
 document.onkeydown=function(e){if(e.key==="Escape")close()};
 window.onhashchange=function(){var h=location.hash.slice(1);h?open(h):$("ov").classList.remove("on")};
 chips();grid();if(location.hash)open(location.hash.slice(1));
+
+/* XLSX: si existe catalogo-clasicos.xlsx junto al index, tiene prioridad sobre catalogo.js. Respeta el orden de columnas de la plantilla. */
+var XL="catalogo-clasicos.xlsx",FM={"CD":"cd","Vinilo":"vinilo","DVD":"dvd","Blu-ray":"bluray","VHS":"vhs","Revista":"revista"};
+var PAL=["#1f4e8c","#7a3b2e","#2f7d5b","#5b3fa0","#b0562a","#22262e","#8a2440","#a3202f","#4a5a3a","#9a6a00","#3d4a5c","#6b2d6b"];
+var STK=["disponible","reservado","vendido"];
+function colr(x){var h=0;for(var i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))>>>0;return PAL[h%PAL.length]}
+function fromSheet(wb){
+var ws=wb.Sheets["Catálogo"]||wb.Sheets[wb.SheetNames[0]],R=XLSX.utils.sheet_to_json(ws,{header:1,defval:null}),out=[];
+for(var i=1;i<R.length;i++){var r=R[i],id=r[0]&&String(r[0]).trim(),f=FM[r[1]&&String(r[1]).trim()];
+if(!id||!f||!r[2]||!r[3])continue;
+var m=/Discogs #(\d+)/.exec(r[13]||""),ft=r[12]&&String(r[12]).trim(),y=parseInt(r[4],10),pr=Number(r[10]),sk=String(r[11]||"").trim().toLowerCase();
+out.push(mk([id,f,String(r[2]),String(r[3]),y>0?y:null,r[5]||null,r[6]||null,r[7]||null,r[9]||null,pr>0?pr:null,STK.indexOf(sk)>-1?sk:"disponible",colr(String(r[2])+r[3]),r[8]||null,m?+m[1]:null,ft?(/^https?:/.test(ft)?ft:"fotos/"+ft):null]))}
+return out.reverse()}
+function loadXlsx(){
+if(typeof XLSX==="undefined"||location.protocol==="file:")return;
+fetch(XL,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){
+var L=fromSheet(XLSX.read(b,{type:"array"}));if(!L.length)return;
+D.length=0;Array.prototype.push.apply(D,L);chips();grid();if(location.hash)open(location.hash.slice(1))}).catch(function(){})}
+loadXlsx();
 </script>
 </body>
 </html>
