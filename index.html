@@ -63,6 +63,24 @@ dt{color:var(--mute)}dd{margin:0}
 .btn[aria-disabled=true]{opacity:.5;pointer-events:none}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}
 footer{padding:0 0 40px;color:var(--mute);font-size:13px}
+
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.bar .avail{margin:0}
+.bar select{padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
+.vw{display:flex;gap:6px;margin-left:auto}
+.ex{display:none}
+.grid.list{grid-template-columns:1fr;gap:0}
+.grid.list .card{display:flex;gap:14px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.grid.list .cover{width:64px;flex:none;padding:0}
+.grid.list .cover::after{display:none}
+.grid.list .cover>*:not(img){display:none}
+.grid.list .meta{padding:0;flex:1;min-width:0}
+.grid.list .meta br{display:none}
+.grid.list .st{margin:0 0 0 10px}
+.grid.list .ex{display:block;color:var(--mute);font-size:13px}
+.adm{margin:14px 0;padding:14px;border:1px dashed var(--line);border-radius:10px}
+.adm .btn{display:inline-block;width:auto;padding:10px 16px;margin:4px 8px 0 0}
+@media(max-width:639px){.tools{position:static}.tools::before{display:none}}
 </style>
 </head>
 <body>
@@ -74,7 +92,19 @@ footer{padding:0 0 40px;color:var(--mute);font-size:13px}
 <div class="tools">
 <input type="search" id="q" placeholder="Buscar por artista, título o sello" aria-label="Buscar">
 <div class="chips" id="chips" role="group" aria-label="Formato"></div>
-<label class="avail"><input type="checkbox" id="onlyAvail"> Mostrar solo lo disponible</label>
+<div class="bar">
+<label class="avail"><input type="checkbox" id="onlyAvail"> Solo disponible</label>
+<select id="ord" aria-label="Ordenar por">
+<option value="rec">Más recientes</option>
+<option value="tit">Título (A–Z)</option>
+<option value="art">Artista (A–Z)</option>
+<option value="pmn">Precio: menor a mayor</option>
+<option value="pmx">Precio: mayor a menor</option>
+<option value="anw">Año: más nuevo</option>
+<option value="amn">Año: más antiguo</option>
+</select>
+<div class="vw" id="vw" role="group" aria-label="Vista"><button class="chip" data-v="grid" aria-pressed="true">Grilla</button><button class="chip" data-v="list" aria-pressed="false">Lista</button></div>
+</div>
 </div>
 <main class="grid" id="grid"></main>
 <footer>Los precios se confirman por mensaje. Portadas ilustrativas: <a href="https://coverartarchive.org" target="_blank" rel="noopener">Cover Art Archive</a> / MusicBrainz.</footer>
@@ -92,9 +122,16 @@ var D=(window.CATALOGO||[]).map(mk);
 
 /* Portadas: 1) foto propia en fotos/CODIGO.jpg  2) Cover Art Archive (ilustrativa, solo CD y vinilo)  3) bloque de color */
 var MB="https://musicbrainz.org/ws/2/release-group/",CAA="https://coverartarchive.org/release-group/",WEEK=6048e5;
-var queue=[],busy=false;
+var queue=[],busy=false,PORT={};
 function probe(u){return new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(u)};i.onerror=no;i.src=u})}
 function setImg(d,u,s){d.img=u;d.src=s;var c=document.querySelector('.card[data-id="'+d.id+'"] .cover');if(c)c.outerHTML=cover(d)}
+function mbCover(d){
+var q='artist:"'+d.a+'" AND releasegroup:"'+d.t+'"';
+return fetch(MB+"?query="+encodeURIComponent(q)+"&fmt=json&limit=1").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+if(!j["release-groups"])throw 0;
+var g=j["release-groups"][0];
+if(!g)return null;
+return probe(CAA+g.id+"/front-250").then(function(u){return u},function(){return null})})}
 function lookup(d){
 var k="cover1:"+d.id+"|"+d.a+"|"+d.t,c=null;
 try{c=JSON.parse(localStorage.getItem(k))}catch(e){}
@@ -102,12 +139,9 @@ if(c&&(c.u||Date.now()-c.t<WEEK)){if(c.u)setImg(d,c.u,c.s);return Promise.resolv
 function save(u,s){try{localStorage.setItem(k,JSON.stringify({u:u,s:s,t:Date.now()}))}catch(e){}}
 return probe(d.foto||"fotos/"+d.id+".jpg").then(function(u){save(u,"own");setImg(d,u,"own");return false},function(){
 if(d.f!=="cd"&&d.f!=="vinilo")return false;
-var q='artist:"'+d.a+'" AND releasegroup:"'+d.t+'"';
-return fetch(MB+"?query="+encodeURIComponent(q)+"&fmt=json&limit=1").then(function(r){return r.json()}).then(function(j){
-var g=j["release-groups"]&&j["release-groups"][0];
-if(!g){save(null,null);return true}
-return probe(CAA+g.id+"/front-250").then(function(u){save(u,"caa");setImg(d,u,"caa");return true},function(){save(null,null);return true})
-}).catch(function(){return true})})}
+var pp=PORT[d.id];
+if(pp&&pp.t===d.t){if(pp.u)setImg(d,pp.u,"caa");return false}
+return mbCover(d).then(function(u){save(u,u?"caa":null);if(u)setImg(d,u,"caa");return true},function(){return true})})}
 function enqueue(d){if(d.tried)return;d.tried=1;queue.push(d);pump()}
 function pump(){if(busy||!queue.length)return;busy=true;
 lookup(queue.shift()).then(function(w){return new Promise(function(r){setTimeout(r,w?1100:0)})}).then(function(){busy=false;pump()})}
@@ -115,7 +149,19 @@ var io="IntersectionObserver" in window?new IntersectionObserver(function(es){es
 var d=D.filter(function(x){return x.id===e.target.dataset.id})[0];if(d)enqueue(d)})},{rootMargin:"200px"}):null;
 function watch(){Array.prototype.forEach.call(document.querySelectorAll(".card"),function(c){if(io)io.observe(c);else{var d=D.filter(function(x){return x.id===c.dataset.id})[0];if(d)enqueue(d)}})}
 
-var st={f:"todos",q:"",av:false};
+var st={f:"todos",q:"",av:false,o:"rec",v:"grid"};
+function cmp(x,y){return String(x).localeCompare(String(y),"es",{sensitivity:"base"})}
+var SORT={rec:function(a,b){return a.i-b.i},
+tit:function(a,b){return cmp(a.t,b.t)},
+art:function(a,b){return cmp(a.a,b.a)||cmp(a.t,b.t)},
+pmn:function(a,b){return (a.$||1e12)-(b.$||1e12)},
+pmx:function(a,b){return (b.$||-1)-(a.$||-1)},
+anw:function(a,b){return (b.y||0)-(a.y||0)},
+amn:function(a,b){return (a.y||9999)-(b.y||9999)}};
+function pref(){try{localStorage.setItem("clasicos:pref",JSON.stringify({o:st.o,v:st.v}))}catch(e){}}
+try{var P=JSON.parse(localStorage.getItem("clasicos:pref"));if(P){st.o=SORT[P.o]?P.o:"rec";st.v=P.v==="list"?"list":"grid"}}catch(e){}
+function views(){Array.prototype.forEach.call(document.querySelectorAll("#vw [data-v]"),function(b){b.setAttribute("aria-pressed",b.dataset.v===st.v)});$("ord").value=st.o}
+function reindex(){D.forEach(function(d,k){d.i=k})}
 var $=function(i){return document.getElementById(i)};
 function money(n){return "$ "+n.toLocaleString("es-AR")}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -134,9 +180,11 @@ function grid(){
 var q=st.q.toLowerCase();
 var L=D.filter(function(d){
 return (st.f==="todos"||d.f===st.f)&&(!st.av||d.s==="disponible")&&(!q||(d.a+" "+d.t+" "+d.l+" "+(d.g||"")).toLowerCase().indexOf(q)>-1)});
+L.sort(function(a,b){return SORT[st.o](a,b)||a.i-b.i});
+$("grid").className="grid"+(st.v==="list"?" list":"");
 $("grid").innerHTML=L.length?L.map(function(d){
 return '<button class="card '+(d.s==="vendido"?"sold":"")+'" data-id="'+d.id+'" aria-label="'+esc(d.t+", "+d.a)+'">'+cover(d)+
-'<div class="meta"><b>'+esc(d.t)+'</b><span>'+esc(d.a)+' · '+d.y+'</span><br><span class="st '+d.s+'">'+d.s.charAt(0).toUpperCase()+d.s.slice(1)+'</span></div></button>'}).join(""):
+'<div class="meta"><b>'+esc(d.t)+'</b><span>'+esc(d.a)+(d.y?' · '+d.y:'')+'</span><br><span class="st '+d.s+'">'+d.s.charAt(0).toUpperCase()+d.s.slice(1)+'</span><span class="ex">'+FMT[d.f]+(d.$?' · '+money(d.$):'')+'</span></div></button>'}).join(""):
 '<p class="empty">No encontramos nada con esos filtros. Probá con otro formato o quitá la búsqueda.</p>';watch()}
 
 function rows(d){
@@ -146,7 +194,7 @@ function open(id){
 var d=D.filter(function(x){return x.id===id})[0];
 if(!d){$("ov").classList.remove("on");return}
 var can=d.s==="disponible";
-$("sheet").innerHTML=cover(d)+'<h2 id="mt">'+esc(d.t)+'</h2><p class="sub">'+esc(d.a)+' · '+d.y+'</p>'+
+$("sheet").innerHTML=cover(d)+'<h2 id="mt">'+esc(d.t)+'</h2><p class="sub">'+esc(d.a)+(d.y?' · '+d.y:'')+'</p>'+
 '<dl>'+rows(d)+'</dl>'+
 '<div class="price">'+(d.$?money(d.$):'Consultar precio')+'</div>'+
 '<a class="btn" href="'+IG+'" target="_blank" rel="noopener" '+(can?'':'aria-disabled="true"')+'>'+(can?'Consultar por Instagram':(d.s==="reservado"?'Reservado':'Vendido'))+'</a>'+
@@ -159,11 +207,28 @@ function close(){$("ov").classList.remove("on");try{history.replaceState(null,""
 $("chips").onclick=function(e){var b=e.target.closest(".chip");if(!b)return;st.f=b.dataset.f;chips();grid()};
 $("q").oninput=function(e){st.q=e.target.value;grid()};
 $("onlyAvail").onchange=function(e){st.av=e.target.checked;grid()};
+$("ord").onchange=function(e){st.o=e.target.value;pref();grid()};
+$("vw").onclick=function(e){var b=e.target.closest("[data-v]");if(!b)return;st.v=b.dataset.v;pref();views();grid()};
 $("grid").onclick=function(e){var c=e.target.closest(".card");if(c)location.hash=c.dataset.id};
 $("ov").onclick=function(e){if(e.target===$("ov")||e.target.id==="cl")close()};
 document.onkeydown=function(e){if(e.key==="Escape")close()};
 window.onhashchange=function(){var h=location.hash.slice(1);h?open(h):$("ov").classList.remove("on")};
-chips();grid();if(location.hash)open(location.hash.slice(1));
+function start(){reindex();views();chips();grid();if(location.hash)open(location.hash.slice(1));loadXlsx();admin()}
+/* Herramienta: abrí el sitio con ?portadas al final de la dirección para generar portadas.json (búsqueda única de todas las portadas). */
+function admin(){
+if(location.search.indexOf("portadas")<0)return;
+var p=document.createElement("div");p.className="adm";
+p.innerHTML='<b>Generar portadas</b><p id="am">Busca la portada de cada CD y vinilo y arma el archivo portadas.json. Tarda varios minutos: dejá esta pestaña abierta.</p><button class="btn" id="ab">Empezar</button>';
+document.querySelector("header").appendChild(p);
+$("ab").onclick=function(){
+var L=D.filter(function(d){return d.f==="cd"||d.f==="vinilo"}),out={},i=0,ok=0,no=0,er=0;
+$("ab").disabled=true;
+(function next(){
+if(i>=L.length)return fin();
+var d=L[i++];$("am").textContent="Buscando "+i+" de "+L.length+": "+d.a+" – "+d.t;
+mbCover(d).then(function(u){out[d.id]={t:d.t,u:u};if(u)ok++;else no++;return 1100},function(){er++;return 6000}).then(function(w){setTimeout(next,w)})})();
+function fin(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));a.download="portadas.json";a.className="btn";
+a.textContent="Descargar portadas.json";$("am").textContent="Listo: "+ok+" con portada, "+no+" sin portada, "+er+" con error de conexión (esos se reintentan solos al navegar).";p.appendChild(a)}}}
 
 /* XLSX: si existe catalogo-clasicos.xlsx junto al index, tiene prioridad sobre catalogo.js. Respeta el orden de columnas de la plantilla. */
 var XL="catalogo-clasicos.xlsx",FM={"CD":"cd","Vinilo":"vinilo","DVD":"dvd","Blu-ray":"bluray","VHS":"vhs","Revista":"revista"};
@@ -181,8 +246,8 @@ function loadXlsx(){
 if(typeof XLSX==="undefined"||location.protocol==="file:")return;
 fetch(XL,{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){
 var L=fromSheet(XLSX.read(b,{type:"array"}));if(!L.length)return;
-D.length=0;Array.prototype.push.apply(D,L);chips();grid();if(location.hash)open(location.hash.slice(1))}).catch(function(){})}
-loadXlsx();
+D.length=0;Array.prototype.push.apply(D,L);reindex();chips();grid();if(location.hash)open(location.hash.slice(1))}).catch(function(){})}
+fetch("portadas.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){var n=0,z=0;for(var k in j){n++;if(!j[k]||!j[k].u)z++}if(n<10||z/n<.8)PORT=j}).catch(function(){}).then(start);
 </script>
 </body>
 </html>
