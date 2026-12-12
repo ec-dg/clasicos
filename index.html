@@ -95,9 +95,9 @@ footer{padding:0 0 40px;color:var(--mute);font-size:13px}
 <div class="bar">
 <label class="avail"><input type="checkbox" id="onlyAvail"> Solo disponible</label>
 <select id="ord" aria-label="Ordenar por">
-<option value="rec">Más recientes</option>
-<option value="tit">Título (A–Z)</option>
 <option value="art">Artista (A–Z)</option>
+<option value="tit">Título (A–Z)</option>
+<option value="rec">Más recientes</option>
 <option value="pmn">Precio: menor a mayor</option>
 <option value="pmx">Precio: mayor a menor</option>
 <option value="anw">Año: más nuevo</option>
@@ -149,17 +149,20 @@ var io="IntersectionObserver" in window?new IntersectionObserver(function(es){es
 var d=D.filter(function(x){return x.id===e.target.dataset.id})[0];if(d)enqueue(d)})},{rootMargin:"200px"}):null;
 function watch(){Array.prototype.forEach.call(document.querySelectorAll(".card"),function(c){if(io)io.observe(c);else{var d=D.filter(function(x){return x.id===c.dataset.id})[0];if(d)enqueue(d)}})}
 
-var st={f:"todos",q:"",av:false,o:"rec",v:"grid"};
-function cmp(x,y){return String(x).localeCompare(String(y),"es",{sensitivity:"base"})}
+var st={f:"todos",q:"",av:false,o:"art",v:"grid"};
+var KEEP=["the the","los lobos"]; /* nombres donde el artículo es parte del nombre: se ordenan tal cual. Agregá otros acá. */
+function skey(x){var n=String(x).toLowerCase().trim();if(KEEP.indexOf(n)>-1)return n;return n.replace(/^(?:(?:the|an|a|el|la|los|las|le|les)\s+|l')/,"")}
+function vz(d){return d.a==="Varios artistas"?1:0}
+function cmp(x,y){return String(x).localeCompare(String(y),"es",{sensitivity:"base",numeric:true})}
 var SORT={rec:function(a,b){return a.i-b.i},
-tit:function(a,b){return cmp(a.t,b.t)},
-art:function(a,b){return cmp(a.a,b.a)||cmp(a.t,b.t)},
+tit:function(a,b){return cmp(skey(a.t),skey(b.t))},
+art:function(a,b){return vz(a)-vz(b)||cmp(skey(a.a),skey(b.a))||cmp(skey(a.t),skey(b.t))},
 pmn:function(a,b){return (a.$||1e12)-(b.$||1e12)},
 pmx:function(a,b){return (b.$||-1)-(a.$||-1)},
 anw:function(a,b){return (b.y||0)-(a.y||0)},
 amn:function(a,b){return (a.y||9999)-(b.y||9999)}};
 function pref(){try{localStorage.setItem("clasicos:pref",JSON.stringify({o:st.o,v:st.v}))}catch(e){}}
-try{var P=JSON.parse(localStorage.getItem("clasicos:pref"));if(P){st.o=SORT[P.o]?P.o:"rec";st.v=P.v==="list"?"list":"grid"}}catch(e){}
+try{var P=JSON.parse(localStorage.getItem("clasicos:pref"));if(P){st.o=SORT[P.o]?P.o:"art";st.v=P.v==="list"?"list":"grid"}}catch(e){}
 function views(){Array.prototype.forEach.call(document.querySelectorAll("#vw [data-v]"),function(b){b.setAttribute("aria-pressed",b.dataset.v===st.v)});$("ord").value=st.o}
 function reindex(){D.forEach(function(d,k){d.i=k})}
 var $=function(i){return document.getElementById(i)};
