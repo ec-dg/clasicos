@@ -131,7 +131,7 @@ return fetch(MB+"?query="+encodeURIComponent(q)+"&fmt=json&limit=1").then(functi
 if(!j["release-groups"])throw 0;
 var g=j["release-groups"][0];
 if(!g)return null;
-return probe(CAA+g.id+"/front-250").then(function(u){return u},function(){return null})})}
+return CAA+g.id+"/front-250"})}
 function lookup(d){
 var k="cover1:"+d.id+"|"+d.a+"|"+d.t,c=null;
 try{c=JSON.parse(localStorage.getItem(k))}catch(e){}
@@ -165,8 +165,9 @@ function reindex(){D.forEach(function(d,k){d.i=k})}
 var $=function(i){return document.getElementById(i)};
 function money(n){return "$ "+n.toLocaleString("es-AR")}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function imgFail(i){var c=i.parentNode;c.classList.remove("has-img");var t=c.querySelector(".tag");if(t)t.remove();i.remove()}
 function cover(d){
-var im=d.img?'<img src="'+d.img+'" alt="Tapa de '+esc(d.t)+'" loading="lazy">'+(d.src==="caa"?'<span class="tag">Imagen ilustrativa</span>':''):'';
+var im=d.img?'<img src="'+d.img+'" alt="Tapa de '+esc(d.t)+'" loading="lazy" onerror="imgFail(this)">'+(d.src==="caa"?'<span class="tag">Imagen ilustrativa</span>':''):'';
 return '<div class="cover '+d.f+(d.img?' has-img':'')+'" style="background:'+d.col+'"><span class="a">'+FMT[d.f]+'</span><div><div class="t">'+esc(d.t)+'</div><div class="a">'+esc(d.a)+'</div></div>'+im+'</div>'}
 
 function chips(){
@@ -221,12 +222,16 @@ var p=document.createElement("div");p.className="adm";
 p.innerHTML='<b>Generar portadas</b><p id="am">Busca la portada de cada CD y vinilo y arma el archivo portadas.json. Tarda varios minutos: dejá esta pestaña abierta.</p><button class="btn" id="ab">Empezar</button>';
 document.querySelector("header").appendChild(p);
 $("ab").onclick=function(){
-var L=D.filter(function(d){return d.f==="cd"||d.f==="vinilo"}),out={},i=0,ok=0,no=0,er=0;
+var L=D.filter(function(d){return d.f==="cd"||d.f==="vinilo"}),out={},i=0,ok=0,no=0,er=0,pend=0,end=false;
+function chk(){if(end&&!pend)fin()}
 $("ab").disabled=true;
 (function next(){
-if(i>=L.length)return fin();
+if(i>=L.length){end=true;chk();return}
 var d=L[i++];$("am").textContent="Buscando "+i+" de "+L.length+": "+d.a+" – "+d.t;
-mbCover(d).then(function(u){out[d.id]={t:d.t,u:u};if(u)ok++;else no++;return 1100},function(){er++;return 6000}).then(function(w){setTimeout(next,w)})})();
+mbCover(d).then(function(u){
+if(!u){out[d.id]={t:d.t,u:null};no++;return 1100}
+pend++;probe(u).then(function(){out[d.id]={t:d.t,u:u};ok++},function(){out[d.id]={t:d.t,u:null};no++}).then(function(){pend--;chk()});
+return 1100},function(){er++;return 6000}).then(function(w){setTimeout(next,w)})})();
 function fin(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"}));a.download="portadas.json";a.className="btn";
 a.textContent="Descargar portadas.json";$("am").textContent="Listo: "+ok+" con portada, "+no+" sin portada, "+er+" con error de conexión (esos se reintentan solos al navegar).";p.appendChild(a)}}}
 
